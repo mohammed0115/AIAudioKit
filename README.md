@@ -99,10 +99,14 @@ print(t.text, t.caveat_codes())  # always includes transcribe.unverified
 
 Nothing is downloaded unless you pass `allow_download=True`. The text is unverified
 machine output; on dialect speech it is rough (see [limitations](docs/limitations.md)).
+A recording longer than 30 minutes goes through `transcribe_long` (one span at a time).
+To score a transcript against a reference you type yourself, see
+[a ten-minute reference](docs/dialect.md).
 
 ## Documents
 
 - [User guide](docs/USER_GUIDE.md): every function, formula and threshold.
+- [A ten-minute reference](docs/dialect.md): how to score a model on speech you transcribe yourself.
 - [Integration](docs/INTEGRATION.md): calling the kit from an agent (capabilities, tools, gates).
 - [Capability matrix](docs/CAPABILITY_MATRIX.md), [limitations](docs/limitations.md),
   [decision log](docs/DECISION_LOG.md), [changelog](CHANGELOG.md).
