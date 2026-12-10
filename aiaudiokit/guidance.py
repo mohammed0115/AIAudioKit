@@ -247,10 +247,29 @@ WORDING: dict[str, Wording] = {
         "The audio has quality problems ({codes}) that make the transcription less reliable.",
         _RERECORD,
     ),
+    "transcribe.cancelled": _c(
+        "the long run was stopped before every chunk was transcribed",
+        "The run was stopped before every chunk was transcribed. Finished chunks are saved.",
+        "Run the same command again with the same output directory to continue.",
+    ),
+    "transcribe.resumed": _c(
+        "some chunks were read from an earlier run in the same output directory",
+        "{count} chunk(s) were already stored and were not transcribed again.",
+        "Pass a new output directory if this file or these settings are not that earlier run.",
+    ),
     "transcribe.summary": _s(
         "one line about a transcription",
         "{segments} segment(s) over {duration:.1f} s transcribed by {model} (language "
         "{language}); mean segment log-probability {logprob}.",
+    ),
+    "transcribe_long.summary": _s(
+        "one line about a long transcription",
+        "{duration:.0f} s in {chunks} chunk(s); speech ratio {speech:.2f}; "
+        "low-confidence share {low:.2f}; slowest chunk {slowest:.1f} s.",
+    ),
+    "evaluate.summary": _s(
+        "one line about a transcript comparison",
+        "WER {wer:.3f} (normalised {wer_n:.3f}); CER {cer:.3f} (normalised {cer_n:.3f}).",
     ),
     # ---- dataset index (AudioIndex) -----------------------------------------------------
     "dataset.empty": _c("no audio file was found under the root", "No audio files were found."),

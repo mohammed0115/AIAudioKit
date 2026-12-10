@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased (`kits/a2-long-audio`)
+
+- **Long recordings.** `transcribe_long` decodes one span at a time (default 20 minutes,
+  2 seconds of overlap, ceiling 6 hours), offsets timestamps, drops repeated words in the
+  overlap, and can resume from an output directory or stop between chunks.
+- **Speed.** `accurate` (beam 5), `balanced` (beam 1 and a silence filter), `fast`
+  (batched beam 1). CPU threads follow the core count. The `transcribe` extra now
+  requires faster-whisper 1.2.1 or newer. The default speed is set from measurement
+  (A-019).
+- **Post-process hook.** `transcribe` and `transcribe_long` take an optional
+  `postprocess`. The model text stays on `raw_text`. Transcript schema `1.1.0`.
+- **Dialect scores.** `evaluate_transcript` reports raw and Arabic-normalised WER and CER.
+  `tools/dialect_eval.py` scores a local folder of audio files and sibling `.txt` files.
+
 ## 0.1.0a1 (unreleased, branch `kits/a1-v0`)
 
 First version.

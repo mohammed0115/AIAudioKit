@@ -3,7 +3,8 @@
 What it does:
 
 * lists one ``Capability`` per public operation (load, probe, analyse, quality, features,
-  transcribe, dataset index / check / records build, read, write), each with its input
+  transcribe, transcribe_long, evaluate_transcript, dataset index / check / records build,
+  read, write), each with its input
   JSON Schema, output schema id and version, limits, code families, side effects, gate,
   privacy notes, preconditions and an example;
 * builds each entry from the code (signature, type hints, docstring) plus a short

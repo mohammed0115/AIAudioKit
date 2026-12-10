@@ -224,6 +224,88 @@ def decode_with_ffmpeg(
     return samples, info.sample_rate
 
 
+def decode_span(
+    path: str, fmt: str, start_s: float, duration_s: float, *, timeout_s: float
+) -> npt.NDArray[np.float32]:
+    """One span as mono float32 at 16 kHz. ffmpeg seeks; the rest of the file stays on disk.
+
+    ``start_s`` and ``duration_s`` are seconds. The decoded array is only this span, so a
+    long recording is never loaded whole."""
+    exe = ffmpeg_path()
+    if exe is None:
+        raise DecoderMissingError(f"decoding {fmt} needs ffmpeg: {INSTALL_HINT}")
+    if duration_s <= 0 or start_s < 0:
+        raise CorruptAudioError("a decode span needs a positive length and a non-negative start")
+    cap = int((duration_s + 1.0) * 16000 * 4) + 65536
+    args = [
+        exe,
+        "-nostdin",
+        "-hide_banner",
+        "-loglevel",
+        "error",
+        "-protocol_whitelist",
+        "file",
+        "-f",
+        DEMUXERS[fmt],
+        "-ss",
+        repr(float(start_s)),
+        "-t",
+        repr(float(duration_s)),
+        "-i",
+        "file:" + os.path.abspath(path),
+        "-map",
+        "0:a:0",
+        "-vn",
+        "-sn",
+        "-dn",
+        "-map_metadata",
+        "-1",
+        "-fflags",
+        "+bitexact",
+        "-flags:a",
+        "+bitexact",
+        "-ac",
+        "1",
+        "-ar",
+        "16000",
+        "-c:a",
+        "pcm_f32le",
+        "-f",
+        "wav",
+        "pipe:1",
+    ]
+    run = _run(args, cap, float(timeout_s))
+    if run.over_cap:
+        raise AudioTooLargeError(
+            "one chunk decoded to more than its span allows",
+            limit_name="max_decoded_bytes",
+            limit_value=cap,
+            unit="bytes",
+        )
+    if run.timed_out:
+        raise DecodeTimeoutError(
+            f"ffmpeg did not finish a chunk within {timeout_s} s",
+            limit_name="decode_timeout_s",
+            limit_value=timeout_s,
+            unit="s",
+        )
+    if run.returncode != 0 or len(run.out) < 44:
+        raise CorruptAudioError(
+            f"ffmpeg could not decode a span of the {fmt} input: {_short(run.err)}"
+        )
+    fh = io.BytesIO(run.out)
+    try:
+        info = read_wav_info(fh, len(run.out), streamed=True)
+    except CorruptAudioError as exc:
+        raise AudioLoadError(f"unexpected ffmpeg output: {exc}") from exc
+    data = run.out[info.data_offset : info.data_offset + info.data_size]
+    samples = decode_pcm(data, info)
+    if samples.shape[0] == 0:
+        raise CorruptAudioError("ffmpeg decoded no samples for this span")
+    mono = samples[:, 0] if samples.ndim == 2 else samples
+    return np.ascontiguousarray(mono, dtype=np.float32)
+
+
 @dataclass(frozen=True)
 class FFprobeFacts:
     """Header facts from ffprobe (``None`` where it did not say)."""

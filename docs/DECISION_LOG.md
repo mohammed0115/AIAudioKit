@@ -118,3 +118,46 @@ time-domain IIR filters. This keeps the code short and numpy only. It is within 
 The energy VAD threshold `max(-55 dBFS, p95 - 35 dB)` is raised to `p10 + 6 dB` when the
 frame levels spread by at least 10 dB. Without this, steady background noise in pauses was
 counted as speech and the SNR estimate was not measured on noisy clips.
+
+## A-017 Long recordings are transcribed one span at a time
+`transcribe` stays capped at 30 minutes. Loading a whole recording is about
+`duration × 16 kHz × 4` bytes, plus the model. `transcribe_long` asks ffmpeg for one span
+(`-ss` and `-t` before `-i`, mono float32 at 16 kHz on stdout) and drops those samples
+before the next span.
+
+Chunks default to 20 minutes and share 2 seconds. A tail shorter than 30 seconds, or a
+quarter of the chunk when that is less, stays on the previous chunk so a few leftover
+seconds do not become their own chunk. Timestamps are shifted by the span start. A later
+segment that sits in the overlap and matches an earlier segment in that window (equal
+after Arabic normalisation, or a sequence ratio of at least 0.72, and at least two
+characters) is dropped.
+
+Each finished chunk is written as JSONL next to a manifest. The fingerprint is the
+SHA-256 of the file plus chunk length, overlap, model, language, speed, device, compute
+type, and whether a post-process hook was passed. A rerun with the same fingerprint skips
+finished chunks and keeps their wall times, so the slowest-chunk figure still means
+something. A different file or different parameters in that directory is refused. The hook
+function is not part of the hash: a rerun applies it only to chunks that still need
+doing, and the model text stays on `raw_text`.
+
+A `CancelSignal` stops the run between chunks and returns what was already written, with
+caveat `transcribe.cancelled`. A finished run that was not given an output directory
+deletes its temporary folder; a stopped run keeps that folder so the same path can
+continue. The default ceiling is 6 hours.
+
+## A-018 Three speed presets, sized for a CPU
+On a small machine, beam 5 over a long recording is too slow to be the only setting.
+`speed` selects the backend:
+
+- `accurate`: beam 5, no silence filter. This is the previous default.
+- `balanced`: beam 1, with the backend's silence filter.
+- `fast`: the backend's batched pipeline, beam 1, silence filter, `without_timestamps`
+  left off so segment times survive. The batch width is 1 to 4 from free RAM: 300 MB for
+  activations, and about 1 GB held back for the model when the width is chosen before the
+  model is loaded. Each window is budgeted at 64 MB.
+
+The long path and the short path both pass `cpu_threads` equal to the core count (at
+least 1). `fast` calls `BatchedInferencePipeline`, which this tree has in
+faster-whisper 1.2.1, so the `transcribe` extra now requires `faster-whisper>=1.2.1,<2`.
+Which preset is the default is A-019, after the same synthetic file is timed under all
+three.

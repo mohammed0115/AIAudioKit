@@ -1,5 +1,5 @@
 {
-  "$id": "aiaudiokit.transcript/1.0.0",
+  "$id": "aiaudiokit.transcript/1.1.0",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "properties": {
     "caveat_codes": {
@@ -57,6 +57,42 @@
     "library_version": {
       "type": "string"
     },
+    "long": {
+      "additionalProperties": false,
+      "properties": {
+        "cancelled": {
+          "type": "boolean"
+        },
+        "chunks": {
+          "type": "integer"
+        },
+        "duration_s": {
+          "type": "number"
+        },
+        "low_confidence_share": {
+          "type": "number"
+        },
+        "resumed_chunks": {
+          "type": "integer"
+        },
+        "slowest_chunk_s": {
+          "type": "number"
+        },
+        "speech_ratio": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "chunks",
+        "duration_s",
+        "speech_ratio",
+        "low_confidence_share",
+        "slowest_chunk_s",
+        "cancelled",
+        "resumed_chunks"
+      ],
+      "type": "object"
+    },
     "model": {
       "type": "string"
     },
@@ -65,6 +101,9 @@
         "type": "string"
       },
       "type": "array"
+    },
+    "raw_text": {
+      "type": "string"
     },
     "schema": {
       "const": "aiaudiokit.transcript"
@@ -95,6 +134,9 @@
           "no_speech_prob": {
             "type": "number"
           },
+          "raw_text": {
+            "type": "string"
+          },
           "repetitive": {
             "type": "boolean"
           },
@@ -109,6 +151,7 @@
           "start",
           "end",
           "text",
+          "raw_text",
           "avg_logprob",
           "no_speech_prob",
           "compression_ratio",
@@ -128,6 +171,7 @@
     "schema",
     "schema_version",
     "text",
+    "raw_text",
     "language",
     "language_probability",
     "language_given",

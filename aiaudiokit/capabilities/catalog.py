@@ -35,10 +35,12 @@ from ..dataset import (
     index_audio,
     read_records,
 )
+from ..dialect import evaluate_transcript
 from ..errors import ERROR_CODES
 from ..features import FEATURE_FAMILIES, extract_features
 from ..io import load_audio, probe_audio
 from ..limits import LoadLimits
+from ..longform import transcribe_long
 from ..quality import QualityThresholds, assess_quality
 from ..transcribe import TRANSCRIPT_SCHEMA_ID, TRANSCRIPT_SCHEMA_VERSION, transcribe
 from .introspect import (
@@ -58,7 +60,9 @@ K, S = ParamKind, SideEffect
 PUBLIC_MODULES: tuple[str, ...] = (
     "aiaudiokit",
     "aiaudiokit.dataset",
+    "aiaudiokit.dialect",
     "aiaudiokit.features",
+    "aiaudiokit.longform",
     "aiaudiokit.transcribe",
 )
 
@@ -81,6 +85,9 @@ NOT_CAPABILITIES: dict[str, str] = {
     "aiaudiokit.transcribe.model_cached": "an environment lookup (is a model in the cache)",
     "aiaudiokit.transcribe.transcription_available": "an environment lookup (extra installed)",
     "aiaudiokit.transcribe.validate_transcript": "a validator readers use on a stored result",
+    "aiaudiokit.dialect.normalize_arabic": "a text helper used by audio.evaluate_transcript",
+    "aiaudiokit.longform.chunk_windows": "the chunk geometry used by audio.transcribe_long",
+    "aiaudiokit.longform.merge_overlap": "the overlap dedupe used by audio.transcribe_long",
 }
 
 _PRIVATE_FOLDER = "reads every audio file of a whole folder, which may hold private recordings"
@@ -215,10 +222,13 @@ def _declarations() -> list[_Decl]:
                 "allow_download": "downloading model weights needs a person's explicit consent; "
                 "use the Python API with allow_download=True after they agreed",
                 "model_dir": "the default model cache is used",
+                "postprocess": "a Python callable supplied by the host program; tool callers "
+                "cannot pass code, and this kit does not import another kit to normalise text",
             },
             enums={
                 "device": ("cpu", "cuda", "auto"),
                 "compute_type": ("int8", "int8_float32", "float32", "int8_float16", "float16"),
+                "speed": ("accurate", "balanced", "fast"),
             },
             descriptions={
                 "audio": "path to one audio file (any format load_audio reads)",
@@ -250,6 +260,68 @@ def _declarations() -> list[_Decl]:
             ),
             example={"audio": "note.ogg", "language": "ar"},
             extra="transcribe",
+        ),
+        _Decl(
+            "audio.transcribe_long",
+            transcribe_long,
+            "LongTranscript",
+            kinds={"source": K.AUDIO, "output_dir": K.OUT_FOLDER},
+            hidden={
+                "allow_download": "downloading model weights needs a person's explicit consent; "
+                "use the Python API with allow_download=True after they agreed",
+                "model_dir": "the default model cache is used",
+                "postprocess": "a Python callable supplied by the host program; tool callers "
+                "cannot pass code, and this kit does not import another kit to normalise text",
+                "progress": "a Python callable; not available to tool callers",
+                "cancel": "a CancelSignal object; not available to tool callers",
+            },
+            enums={
+                "device": ("cpu", "cuda", "auto"),
+                "compute_type": ("int8", "int8_float32", "float32", "int8_float16", "float16"),
+                "speed": ("accurate", "balanced", "fast"),
+            },
+            descriptions={
+                "source": "path to one audio file longer than a single clip",
+                "output_dir": "folder where finished chunks are written so a rerun can skip them",
+                "speed": "accurate is beam 5; balanced is beam 1 with a silence filter; "
+                "fast is batched beam 1 with a silence filter",
+            },
+            codes=("transcribe.*", "transcribe_long.*"),
+            errors=(
+                *_LOAD_ERRORS,
+                "input.invalid_parameter",
+                "dependency.missing",
+                "model.not_available",
+                "transcribe.failed",
+            ),
+            side_effects=(S.READS_FILE, S.PROCESSES_SPEECH, S.WRITES_FILES),
+            gate="turns what people said into text (speech content is personal data)",
+            privacy=(
+                "Runs locally; no network, no upload; the model must already be in the cache.",
+                "The text is unverified machine output.",
+                "The output directory holds the transcript; treat it as personal data.",
+                _NO_SPEAKER,
+            ),
+            preconditions=(
+                "the optional 'transcribe' extra is installed and the model is cached",
+                _FFMPEG,
+            ),
+            example={"source": "meeting.wav", "language": "ar", "speed": "balanced"},
+            extra="transcribe",
+        ),
+        _Decl(
+            "audio.evaluate_transcript",
+            evaluate_transcript,
+            "TranscriptScores",
+            descriptions={
+                "reference": "the text a person wrote, used as the reference",
+                "hypothesis": "the machine transcript to score",
+            },
+            codes=("evaluate.*",),
+            privacy=(
+                "Compares two texts. It does not read audio and does not identify a speaker.",
+            ),
+            example={"reference": "مرحبا بكم", "hypothesis": "مرحبا بكم"},
         ),
         _Decl(
             "audio.dataset.index",

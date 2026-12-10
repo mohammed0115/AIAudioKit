@@ -125,6 +125,30 @@ def test_backend_failure_and_parameters(fake_backend: type[FakeModel]) -> None:
         tr.transcribe(clip(), beam_size=0)
     with pytest.raises(InvalidParameterError):
         tr.transcribe(clip(), language="a")
+    with pytest.raises(InvalidParameterError):
+        tr.transcribe(clip(), speed="slow")
+
+
+def test_postprocess_keeps_the_model_text(fake_backend: type[FakeModel]) -> None:
+    t = tr.transcribe(clip(), postprocess=lambda text: text + "!")
+    assert t.segments[0].raw_text == "مرحبا"
+    assert t.segments[0].text == "مرحبا!"
+    assert t.raw_text == "مرحبا بكم"
+    assert t.text == "مرحبا! بكم!"
+    assert tr.validate_transcript(t.to_dict()) == []
+    with pytest.raises(InvalidParameterError):
+        tr.transcribe(clip(), postprocess=lambda text: None)  # type: ignore[arg-type, return-value]
+
+
+def test_batch_size_stays_inside_the_activation_budget() -> None:
+    """``fast`` sizes its batch from free RAM, with 300 MB for activations."""
+    mebibyte = 1024 * 1024
+    reserve = (1024 + 300) * mebibyte
+    assert tr._batch_size(0) == 1
+    assert tr._batch_size(reserve) == 1
+    assert tr._batch_size(reserve + 64 * mebibyte) == 1
+    assert tr._batch_size(reserve + 200 * mebibyte) == 3
+    assert tr._batch_size(8 * 1024 * mebibyte) == 4
 
 
 @pytest.mark.transcribe

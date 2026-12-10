@@ -182,12 +182,13 @@ There is one row per distinct usable clip. Columns have roles:
 ```python
 transcribe(audio, *, model="large-v3-turbo", language="ar", allow_download=False,
            model_dir=None, device="cpu", compute_type="int8", beam_size=5,
-           vad_filter=False, condition_on_previous_text=False, check_quality=True)
+           vad_filter=False, condition_on_previous_text=False, check_quality=True,
+           postprocess=None, speed=None)
 ```
 
 - **Backend and input.** The backend is faster-whisper (CTranslate2), run locally. Audio is
   mixed to mono and resampled to 16 kHz in numpy, so the backend's own decoder is never
-  used.
+  used. On CPU the backend is given one thread per core.
 - **Errors.** Without the extra the call raises `MissingDependencyError` with the install
   hint. Without a cached model it raises `ModelNotAvailableError`, unless
   `allow_download=True`.
@@ -200,10 +201,64 @@ transcribe(audio, *, model="large-v3-turbo", language="ar", allow_download=False
 - **`caveat_codes`** always includes `transcribe.unverified`. It adds `transcribe.dialect`
   for Arabic, and `language_detected`, `low_confidence`, `no_speech`, `repetition`, `empty`
   and `quality_issues` when they apply.
+- **`postprocess`.** An optional `text -> text` hook, applied to each segment. The model
+  text stays on `raw_text` (and on `Transcript.raw_text`). This is how a host program
+  normalises spelling. This kit does not import another kit to do it.
+- **`speed`.** When set, it overrides `beam_size` and `vad_filter`:
+  - `accurate`: beam 5, no silence filter (the same settings as the defaults above);
+  - `balanced`: beam 1 and a silence filter;
+  - `fast`: batched beam 1, a silence filter, and a batch width sized to free RAM
+    (about 300 MB for activations, leaving room for the model).
 
-## 6. Tools
+### Long recordings
+
+`transcribe` refuses a file longer than 30 minutes, because loading it whole is
+`duration × 16 kHz × 4` bytes plus the model. `transcribe_long` asks ffmpeg for one span
+at a time, transcribes that span, and drops the samples before the next span.
+
+```python
+transcribe_long(source, *, chunk_s=1200, overlap_s=2, speed="balanced",
+                output_dir=None, max_duration_s=6 * 3600, postprocess=None)
+```
+
+- Chunks are 20 minutes by default and share 2 seconds. A tail shorter than 30 seconds
+  (or a quarter of the chunk, whichever is less) stays on the previous chunk, so a
+  40-minute file is two chunks, not three.
+- Timestamps are shifted by the start of the span. A later segment that sits in the
+  overlap and repeats an earlier one there (same text after Arabic normalisation, or a
+  sequence ratio of at least 0.72) is dropped.
+- `output_dir` stores each finished chunk as JSONL plus a manifest. A rerun with the same
+  file and the same parameters skips finished chunks. The fingerprint is the SHA-256 of
+  the file plus the parameters. A different file or different parameters in that directory
+  is refused. The hook itself is not hashed, only whether one was passed: a rerun applies
+  it only to chunks that still need doing.
+- Without `output_dir`, a finished run deletes its temporary folder. A `CancelSignal`
+  stops the run between chunks, keeps that folder, and returns what was already written
+  (`transcribe.cancelled`). Pass the same `output_dir` to continue.
+- The default ceiling is 6 hours (`max_duration_s`).
+- The result's guidance reports duration, chunk count, speech ratio, the share of
+  low-confidence segments, and the slowest chunk.
+
+## 6. Comparing a transcript to a reference
+
+`evaluate_transcript(reference, hypothesis)` returns word and character error rates, raw
+and after Arabic normalisation (alef forms to a plain alef, `ة` to `ه`, `ى` to `ي`,
+tatweel and diacritics removed). Other punctuation is left as it is.
+
+To measure a dialect, write the reference yourself and keep it outside this repository:
+
+1. Choose about ten minutes of speech you have the right to use.
+2. Listen, and type the words you hear into a UTF-8 `.txt` file with the same name as the
+   audio (`clip.wav` and `clip.txt` in one folder).
+3. Run `python tools/dialect_eval.py FOLDER --model small --model large-v3-turbo`.
+
+Nothing from that folder is written into this repository.
+
+## 7. Tools
 
 - `python tools/build_records.py ROOT --out DIR [--manifest M] [--features ...] [--transcribe]`
 - `python tools/transcribe.py FILE... [--json] [--model M] [--language ar|auto] [--allow-download]`
+- `python tools/transcribe.py FILE --long [--speed accurate|balanced|fast] [--out DIR] [--chunk-s 1200]`
+- `python tools/dialect_eval.py FOLDER [--model M ...] [--speed balanced] [--language ar|auto]`
 - `python tools/capabilities.py [--available] [--tools json_schema|function_parameters|input_schema]`
 - `python tools/export_schemas.py` rewrites `docs/*.schema.json`.

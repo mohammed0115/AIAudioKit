@@ -19,6 +19,14 @@ Read this before trusting a number.
   draft that a person checks by listening.
 - **Resources.** Running large models on CPU is slow and needs several GB of RAM. The kit
   keeps one model in memory.
+- **Long files.** `transcribe_long` decodes one chunk at a time. The overlap merge can
+  drop a real word when it looks like the end of the previous chunk. A rerun skips chunks
+  already stored; changing the post-process hook does not re-transcribe them. A tail
+  shorter than 30 seconds is not its own chunk.
+- **Speed presets.** `accurate` is beam 5. `balanced` and `fast` use beam 1, and `fast`
+  batches. They are faster and can be less exact. The default is the one recorded after
+  measurement (A-019). No dialect word-error rate is shipped with the kit: measure one
+  with `tools/dialect_eval.py` on a reference you write locally.
 
 ## Quality numbers
 

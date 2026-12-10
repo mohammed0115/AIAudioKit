@@ -44,7 +44,8 @@ caps.result_to_json(result)  # JSON-ready dict with a "guidance" block
 - `audio.dataset.index` and `audio.dataset.check` read a whole folder;
 - `audio.dataset.records.build` reads a folder;
 - `audio.dataset.records.write` writes files;
-- `audio.transcribe` processes speech content.
+- `audio.transcribe` and `audio.transcribe_long` process speech content;
+- `audio.transcribe_long` also writes the chunk folder.
 
 The agent must ask the person first and pass `approve=True` only after a yes.
 `audio.transcribe` hides `allow_download` and `model_dir` from tool callers: an agent can
