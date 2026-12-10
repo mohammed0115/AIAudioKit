@@ -28,6 +28,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 import numpy.typing as npt
@@ -157,7 +158,7 @@ def _mean_std(values: FloatArray) -> list[float]:
     return [float(np.mean(values)), float(np.std(values))]
 
 
-def _frame_zcr(x: npt.NDArray[np.floating], n: int, hop: int, sr: int) -> FloatArray:
+def _frame_zcr(x: npt.NDArray[np.floating[Any]], n: int, hop: int, sr: int) -> FloatArray:
     frames = frame_view(x, n, hop)
     out = np.empty(frames.shape[0], dtype=np.float64)
     for i in range(0, frames.shape[0], 4096):

@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Iterator
+from typing import Any
 
 import numpy as np
 import numpy.typing as npt
@@ -55,7 +56,7 @@ def next_pow2(n: int) -> int:
     return 1 << max(0, math.ceil(math.log2(max(1, n))))
 
 
-def frame_view(x: npt.NDArray[np.floating], n: int, hop: int) -> npt.NDArray[np.floating]:
+def frame_view(x: npt.NDArray[np.floating[Any]], n: int, hop: int) -> npt.NDArray[np.floating[Any]]:
     """A read-only ``(frames, n)`` view of ``x`` (zero-padded to one frame if shorter)."""
     if x.shape[0] < n:
         x = np.concatenate([x, np.zeros(n - x.shape[0], dtype=x.dtype)])
@@ -63,7 +64,7 @@ def frame_view(x: npt.NDArray[np.floating], n: int, hop: int) -> npt.NDArray[np.
     return view
 
 
-def frames_rms(x: npt.NDArray[np.floating], n: int, hop: int) -> FloatArray:
+def frames_rms(x: npt.NDArray[np.floating[Any]], n: int, hop: int) -> FloatArray:
     """Mean-square (power) of every frame, float64."""
     frames = frame_view(x, n, hop)
     out = np.empty(frames.shape[0], dtype=np.float64)
@@ -75,7 +76,7 @@ def frames_rms(x: npt.NDArray[np.floating], n: int, hop: int) -> FloatArray:
 
 
 def power_spectra(
-    x: npt.NDArray[np.floating],
+    x: npt.NDArray[np.floating[Any]],
     sample_rate: int,
     n: int,
     hop: int,
@@ -211,7 +212,7 @@ def k_weighting_power(freqs: FloatArray, sample_rate: int) -> FloatArray:
     return _biquad_power(shelf_b, shelf_a, w) * _biquad_power(hp_b, hp_a, w)
 
 
-def loudness_lufs_approx(samples: npt.NDArray[np.floating], sample_rate: int) -> float | None:
+def loudness_lufs_approx(samples: npt.NDArray[np.floating[Any]], sample_rate: int) -> float | None:
     """Integrated loudness in LUFS, *approximately* as ITU-R BS.1770-4: K-weighting applied
     to the power spectrum of each 400 ms block (75 % overlap; rectangular block, so the
     filter acts circularly within a block), channel powers summed with weight 1 (surround
@@ -249,7 +250,7 @@ def loudness_lufs_approx(samples: npt.NDArray[np.floating], sample_rate: int) ->
 # ---- resampling ----------------------------------------------------------------------------
 
 
-def resample(x: npt.NDArray[np.floating], sr_in: int, sr_out: int) -> npt.NDArray[np.float32]:
+def resample(x: npt.NDArray[np.floating[Any]], sr_in: int, sr_out: int) -> npt.NDArray[np.float32]:
     """Band-limited resampling of a 1-D signal by FFT (the spectrum is cut or zero-padded,
     as in Fourier-domain resampling); float32 out. Memory is a few times the signal size;
     used on single clips (transcription), not on whole datasets."""
