@@ -110,7 +110,7 @@ def has_ffmpeg() -> bool:
 def encode(src: Path, dst: Path, *args: str) -> Path:
     """Encode ``src`` with ffmpeg into ``dst`` (format from the suffix); extra ``args``
     go before the output (codec, bitrate, sample rate, gain)."""
-    subprocess.run(
+    done = subprocess.run(
         [
             "ffmpeg",
             "-nostdin",
@@ -123,6 +123,15 @@ def encode(src: Path, dst: Path, *args: str) -> Path:
             *args,
             str(dst),
         ],
-        check=True,
+        capture_output=True,
+        text=True,
+        check=False,
     )
+    if done.returncode != 0:
+        err = done.stderr.lower()
+        if "unknown encoder" in err or "encoder not found" in err:
+            import pytest
+
+            pytest.skip(f"this ffmpeg build lacks an encoder: {done.stderr.strip()[-200:]}")
+        raise RuntimeError(f"ffmpeg failed: {done.stderr.strip()[-500:]}")
     return dst

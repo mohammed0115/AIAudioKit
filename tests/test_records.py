@@ -157,3 +157,15 @@ def test_end_to_end_grouped_cross_validation(built: tuple) -> None:  # type: ign
                 correct += pred == y[i]
         acc = correct / len(y)
     assert acc >= 0.85, acc
+
+
+def test_pandas_reads_the_csv_with_sidecar_dtypes(built: tuple, tmp_path: Path) -> None:  # type: ignore[type-arg]
+    """Tabular interop: the CSV and the sidecar dtypes are enough for pandas (test-only)."""
+    pd = pytest.importorskip("pandas")
+    rec = built[3]
+    rec.write(tmp_path / "r")
+    side = json.loads((tmp_path / "r" / "schema.json").read_text(encoding="utf-8"))
+    df = pd.read_csv(tmp_path / "r" / "records.csv", keep_default_na=False, na_values=[""])
+    assert list(df.columns) == [c["name"] for c in side["columns"]]
+    feats = [c["name"] for c in side["columns"] if c["role"] == "feature"]
+    np.testing.assert_allclose(df[feats].to_numpy(dtype=float), rec.feature_matrix(), rtol=1e-12)
