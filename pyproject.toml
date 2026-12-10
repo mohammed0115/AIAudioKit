@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aiaudiokit"
+version = "0.1.0a1"
+description = "General-purpose audio intelligence: safe loading, audio quality, dataset QA, features with column roles, optional transcription."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+dependencies = [
+    # The only runtime dependency (A-002). WAV is parsed in pure Python; every other
+    # format is decoded by an ffmpeg executable found on PATH (A-003).
+    "numpy>=2.0,<3",
+]
+
+[project.optional-dependencies]
+# Speech-to-text (A-008). Never installed by default; models are never downloaded unless
+# the caller passes allow_download=True.
+transcribe = ["faster-whisper>=1.1,<2"]
+dev = ["pytest>=8.3", "ruff>=0.8", "mypy>=1.13"]
+
+[tool.setuptools.packages.find]
+include = ["aiaudiokit*"]
+
+[tool.setuptools.package-data]
+aiaudiokit = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = [
+    "ffmpeg: needs an ffmpeg executable on PATH (skipped otherwise)",
+    "transcribe: needs the transcribe extra and a cached model (opt-in)",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF", "NPY", "PT"]
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.mypy]
+python_version = "3.11"
+packages = ["aiaudiokit"]
+strict = true
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+module = ["faster_whisper", "faster_whisper.*"]
+ignore_missing_imports = true
