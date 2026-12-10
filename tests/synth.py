@@ -132,6 +132,9 @@ def encode(src: Path, dst: Path, *args: str) -> Path:
         if "unknown encoder" in err or "encoder not found" in err:
             import pytest
 
-            pytest.skip(f"this ffmpeg build lacks an encoder: {done.stderr.strip()[-200:]}")
+            pytest.skip(
+                "this ffmpeg build lacks an encoder: "
+                + " | ".join(done.stderr.strip().splitlines()[-2:])
+            )
         raise RuntimeError(f"ffmpeg failed: {done.stderr.strip()[-500:]}")
     return dst

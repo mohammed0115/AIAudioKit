@@ -282,13 +282,20 @@ def test_ffmpeg_formats(
 
 @needs_ffmpeg
 @pytest.mark.parametrize(
-    ("suffix", "kind"), [(".ogg", "vorbis_comment"), (".mp3", "id3v2"), (".flac", "vorbis_comment")]
+    ("suffix", "codec", "kind"),
+    [
+        (".ogg", "libopus", "vorbis_comment"),
+        (".oga", "flac", "vorbis_comment"),
+        (".mp3", "libmp3lame", "id3v2"),
+        (".flac", "flac", "vorbis_comment"),
+    ],
 )
 def test_tags_reported_as_kinds_only(
-    speech_wav: Path, tmp_path: Path, suffix: str, kind: str
+    speech_wav: Path, tmp_path: Path, suffix: str, codec: str, kind: str
 ) -> None:
     marker = "PrivateMarker1234"
-    src = encode(speech_wav, tmp_path / f"t{suffix}", "-metadata", f"title={marker}")
+    out = tmp_path / f"t{suffix}"
+    src = encode(speech_wav, out, "-c:a", codec, "-metadata", f"title={marker}")
     clip = aak.load_audio(src)
     assert kind in clip.metadata_present
     report = aak.analyze_audio(src)

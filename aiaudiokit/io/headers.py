@@ -196,6 +196,16 @@ def ogg_facts(fh: BinaryIO, size: int) -> HeaderFacts | None:
     elif first.startswith(b"\x7fFLAC") and len(first) >= 13 + 18:
         bits64 = int.from_bytes(first[13 + 10 : 13 + 18], "big")
         codec, rate, channels = "flac", bits64 >> 44, ((bits64 >> 41) & 0x7) + 1
+        for block in packets[1:]:  # FLAC-in-Ogg: one metadata block per header packet
+            if len(block) < 4:
+                break
+            block_type = block[0] & 0x7F
+            if block_type == 4 and _tagged(_comment_keys(block, 4)):
+                kinds.add("vorbis_comment")
+            elif block_type == 6:
+                kinds.add("picture")
+            if block[0] & 0x80:  # last metadata block
+                break
     else:
         return HeaderFacts(codec=None)
     tail = _read(fh, max(0, size - TAIL_BYTES), TAIL_BYTES)
