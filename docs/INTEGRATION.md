@@ -17,10 +17,10 @@ pip install "aiaudiokit @ git+https://github.com/mohammed0115/AIAudioKit@kits/a1
 ```python
 from aiaudiokit import capabilities as caps
 
-listing = caps.describe_capabilities()   # schema "aiaudiokit.capability_list/1"
-listing["extras"]   # {"transcribe": False}       which optional extras are installed
-listing["tools"]    # {"ffmpeg": True, "ffprobe": True}
-tools = caps.export_tools("input_schema")         # or "function_parameters", "json_schema"
+listing = caps.describe_capabilities()  # schema "aiaudiokit.capability_list/1"
+listing["extras"]  # {"transcribe": False}       which optional extras are installed
+listing["tools"]  # {"ffmpeg": True, "ffprobe": True}
+tools = caps.export_tools("input_schema")  # or "function_parameters", "json_schema"
 ```
 
 - Building the listing imports no optional package and reads no file.
@@ -35,7 +35,7 @@ tools = caps.export_tools("input_schema")         # or "function_parameters", "j
 
 ```python
 result = caps.call("audio__analyze", {"source": "/data/in/note.ogg"})
-caps.result_to_json(result)   # JSON-ready dict with a "guidance" block
+caps.result_to_json(result)  # JSON-ready dict with a "guidance" block
 ```
 
 **Gates.** The following capabilities raise `ApprovalRequiredError`
@@ -55,13 +55,21 @@ never trigger a model download.
 ```python
 r = {}
 r["index"] = caps.call("audio.dataset.index", {"root": "clips"}, approve=True)
-r["qa"] = caps.call("audio.dataset.check", {"index": {"$step": "index"}, "root": "clips"},
-                    results=r, approve=True)
-r["records"] = caps.call("audio.dataset.records.build",
-                         {"index": {"$step": "index"}, "qa": {"$step": "qa"}, "root": "clips"},
-                         results=r, approve=True)
-caps.call("audio.dataset.records.write", {"records": {"$step": "records"}, "folder": "out"},
-          results=r, approve=True)
+r["qa"] = caps.call(
+    "audio.dataset.check", {"index": {"$step": "index"}, "root": "clips"}, results=r, approve=True
+)
+r["records"] = caps.call(
+    "audio.dataset.records.build",
+    {"index": {"$step": "index"}, "qa": {"$step": "qa"}, "root": "clips"},
+    results=r,
+    approve=True,
+)
+caps.call(
+    "audio.dataset.records.write",
+    {"records": {"$step": "records"}, "folder": "out"},
+    results=r,
+    approve=True,
+)
 ```
 
 **Errors.** Every library error has a stable `.code` (`aiaudiokit.errors.ERROR_CODES`):
