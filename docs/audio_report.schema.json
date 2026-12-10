@@ -1,0 +1,187 @@
+{
+  "$id": "aiaudiokit.audio_report/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "clip": {
+      "properties": {
+        "channels": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "decoder": {
+          "enum": [
+            "builtin",
+            "ffmpeg",
+            "array"
+          ]
+        },
+        "duration_s": {
+          "type": "number"
+        },
+        "frames": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "metadata_present": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "sample_rate": {
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "format",
+        "codec",
+        "decoder",
+        "sample_rate",
+        "channels",
+        "frames",
+        "duration_s",
+        "bits",
+        "source_bytes",
+        "metadata_present"
+      ],
+      "type": "object"
+    },
+    "findings": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "pattern": "^(quality|input)\\.[a-z_]+$",
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "error",
+              "warning",
+              "info"
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "severity",
+          "message"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "guidance": {
+      "additionalProperties": false,
+      "properties": {
+        "caveats": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "next_steps": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "summary",
+        "caveats",
+        "next_steps"
+      ],
+      "type": "object"
+    },
+    "library_version": {
+      "type": "string"
+    },
+    "quality": {
+      "properties": {
+        "active_rms_dbfs": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "checks": {
+          "additionalProperties": {
+            "enum": [
+              "pass",
+              "fail",
+              "not_measured"
+            ]
+          },
+          "required": [
+            "duration",
+            "level",
+            "clipping",
+            "dc_offset",
+            "silence",
+            "snr",
+            "sample_rate"
+          ],
+          "type": "object"
+        },
+        "loudness_lufs_approx": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "snr_db": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "verdict": {
+          "enum": [
+            "pass",
+            "fail"
+          ]
+        }
+      },
+      "required": [
+        "checks",
+        "verdict",
+        "thresholds",
+        "snr_db",
+        "rms_dbfs",
+        "peak_dbfs"
+      ],
+      "type": "object"
+    },
+    "schema": {
+      "const": "aiaudiokit.audio_report"
+    },
+    "schema_version": {
+      "pattern": "^1\\.\\d+\\.\\d+$",
+      "type": "string"
+    },
+    "verdict": {
+      "enum": [
+        "pass",
+        "fail"
+      ]
+    }
+  },
+  "required": [
+    "schema",
+    "schema_version",
+    "clip",
+    "quality",
+    "verdict",
+    "findings",
+    "guidance"
+  ],
+  "type": "object"
+}

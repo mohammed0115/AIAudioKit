@@ -1,0 +1,261 @@
+{
+  "$id": "aiaudiokit.records/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "caveats": {
+      "items": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "columns": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "dtype": {
+            "enum": [
+              "string",
+              "float64",
+              "int64",
+              "bool"
+            ]
+          },
+          "family": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "normalisation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nullable": {
+            "type": "boolean"
+          },
+          "role": {
+            "enum": [
+              "id",
+              "path",
+              "target",
+              "group",
+              "split",
+              "feature",
+              "qa",
+              "meta"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "role",
+          "dtype",
+          "nullable",
+          "description",
+          "family",
+          "normalisation"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "csv": {
+      "type": "object"
+    },
+    "excluded": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "type": "object"
+    },
+    "feature_families": {
+      "items": {
+        "properties": {
+          "dims": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "name": {
+            "enum": [
+              "mfcc",
+              "spectral",
+              "zcr",
+              "rms",
+              "duration"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "dims",
+          "description",
+          "normalisation"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "files": {
+      "properties": {
+        "csv": {
+          "properties": {
+            "bytes": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "name": {
+              "const": "records.csv"
+            },
+            "sha256": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            }
+          },
+          "required": [
+            "name",
+            "sha256",
+            "bytes"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "csv"
+      ],
+      "type": "object"
+    },
+    "guidance": {
+      "additionalProperties": false,
+      "properties": {
+        "caveats": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "next_steps": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "summary",
+        "caveats",
+        "next_steps"
+      ],
+      "type": "object"
+    },
+    "index_fingerprint": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "index_truncated": {
+      "type": "boolean"
+    },
+    "next_steps": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "producer": {
+      "properties": {
+        "name": {
+          "const": "aiaudiokit"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ],
+      "type": "object"
+    },
+    "qa_truncated": {
+      "type": "boolean"
+    },
+    "rows": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "schema": {
+      "const": "aiaudiokit.records"
+    },
+    "schema_version": {
+      "pattern": "^1\\.\\d+\\.\\d+$",
+      "type": "string"
+    },
+    "settings": {
+      "properties": {
+        "features": {
+          "items": {
+            "enum": [
+              "mfcc",
+              "spectral",
+              "zcr",
+              "rms",
+              "duration"
+            ]
+          },
+          "type": "array"
+        },
+        "transcripts": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "features",
+        "transcripts"
+      ],
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "schema_version",
+    "producer",
+    "index_fingerprint",
+    "rows",
+    "files",
+    "csv",
+    "columns",
+    "feature_families",
+    "settings",
+    "excluded",
+    "index_truncated",
+    "qa_truncated",
+    "caveats",
+    "next_steps",
+    "guidance"
+  ],
+  "type": "object"
+}

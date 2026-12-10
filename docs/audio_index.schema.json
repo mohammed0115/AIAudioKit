@@ -1,0 +1,353 @@
+{
+  "$id": "aiaudiokit.audio_index/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "caveats": {
+      "items": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "counts": {
+      "properties": {
+        "by_channels": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "type": "object"
+        },
+        "by_format": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "type": "object"
+        },
+        "by_label": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "type": "object"
+        },
+        "by_problem": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "type": "object"
+        },
+        "by_sample_rate": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "type": "object"
+        },
+        "by_split": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "type": "object"
+        },
+        "by_status": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "type": "object"
+        },
+        "ok": {
+          "type": "integer"
+        },
+        "records": {
+          "type": "integer"
+        },
+        "total_duration_s": {
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "guidance": {
+      "additionalProperties": false,
+      "properties": {
+        "caveats": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "next_steps": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "summary",
+        "caveats",
+        "next_steps"
+      ],
+      "type": "object"
+    },
+    "label_source": {
+      "enum": [
+        "folders",
+        "manifest",
+        "none"
+      ]
+    },
+    "layout": {
+      "enum": [
+        "flat",
+        "class_folders",
+        "split_folders",
+        "split_class_folders",
+        "manifest"
+      ]
+    },
+    "layout_reasons": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "library_version": {
+      "type": "string"
+    },
+    "problems": {
+      "items": {
+        "properties": {
+          "code": {
+            "enum": [
+              "file.bad_header",
+              "file.empty",
+              "file.extension_mismatch",
+              "file.not_probed",
+              "file.too_large",
+              "file.unlabelled",
+              "file.unreadable",
+              "file.unrecognised",
+              "file.unsupported_format",
+              "manifest.bad_row",
+              "manifest.duplicate_path",
+              "manifest.max_rows",
+              "manifest.missing_file",
+              "manifest.outside_root",
+              "manifest.symlink_skipped",
+              "manifest.unknown_split",
+              "manifest.unlisted_file",
+              "walk.max_entries",
+              "walk.max_files",
+              "walk.symlink_loop",
+              "walk.symlink_outside_root",
+              "walk.symlink_skipped",
+              "walk.too_deep",
+              "walk.unreadable_dir"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          },
+          "relpath": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "error",
+              "warning",
+              "info"
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "severity",
+          "relpath",
+          "detail"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "records": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "audio_id": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "bits": {
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "bytes": {
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "channels": {
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "codec": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "duration_s": {
+            "minimum": 0,
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "extension": {
+            "type": "string"
+          },
+          "format": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "group": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "metadata_present": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "probe": {
+            "enum": [
+              "header",
+              "ffprobe",
+              "none"
+            ]
+          },
+          "relpath": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "sample_rate": {
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "split": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "empty",
+              "unreadable",
+              "unrecognised",
+              "unsupported_format",
+              "too_large",
+              "bad_header"
+            ]
+          }
+        },
+        "required": [
+          "audio_id",
+          "relpath",
+          "label",
+          "split",
+          "group",
+          "status",
+          "format",
+          "codec",
+          "extension",
+          "bytes",
+          "sample_rate",
+          "channels",
+          "duration_s",
+          "bits",
+          "metadata_present",
+          "probe"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "const": "aiaudiokit.audio_index"
+    },
+    "schema_version": {
+      "pattern": "^1\\.\\d+\\.\\d+$",
+      "type": "string"
+    },
+    "settings": {
+      "type": "object"
+    },
+    "split_source": {
+      "enum": [
+        "folders",
+        "manifest",
+        "none"
+      ]
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "walk": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema",
+    "schema_version",
+    "layout",
+    "label_source",
+    "split_source",
+    "truncated",
+    "records",
+    "problems"
+  ],
+  "type": "object"
+}

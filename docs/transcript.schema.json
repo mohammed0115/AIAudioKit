@@ -1,0 +1,142 @@
+{
+  "$id": "aiaudiokit.transcript/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "caveat_codes": {
+      "items": {
+        "pattern": "^transcribe\\.[a-z_]+$",
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "duration_s": {
+      "type": "number"
+    },
+    "guidance": {
+      "additionalProperties": false,
+      "properties": {
+        "caveats": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "next_steps": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "summary",
+        "caveats",
+        "next_steps"
+      ],
+      "type": "object"
+    },
+    "language": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "language_given": {
+      "type": "boolean"
+    },
+    "language_probability": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "library_version": {
+      "type": "string"
+    },
+    "model": {
+      "type": "string"
+    },
+    "quality_issues": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "const": "aiaudiokit.transcript"
+    },
+    "schema_version": {
+      "pattern": "^1\\.\\d+\\.\\d+$",
+      "type": "string"
+    },
+    "segments": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "avg_logprob": {
+            "type": "number"
+          },
+          "compression_ratio": {
+            "type": "number"
+          },
+          "end": {
+            "type": "number"
+          },
+          "low_confidence": {
+            "type": "boolean"
+          },
+          "no_speech": {
+            "type": "boolean"
+          },
+          "no_speech_prob": {
+            "type": "number"
+          },
+          "repetitive": {
+            "type": "boolean"
+          },
+          "start": {
+            "type": "number"
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "text",
+          "avg_logprob",
+          "no_speech_prob",
+          "compression_ratio",
+          "low_confidence",
+          "no_speech",
+          "repetitive"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "text": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "schema_version",
+    "text",
+    "language",
+    "language_probability",
+    "language_given",
+    "model",
+    "duration_s",
+    "segments",
+    "quality_issues",
+    "caveat_codes",
+    "guidance"
+  ],
+  "type": "object"
+}

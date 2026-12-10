@@ -1,0 +1,448 @@
+{
+  "$id": "aiaudiokit.audio_qa/1.0.0",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "balance": {
+      "type": "object"
+    },
+    "ber_threshold": {
+      "type": "number"
+    },
+    "caveats": {
+      "items": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "classes": {
+      "items": {
+        "properties": {
+          "by_split": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "label",
+          "counts",
+          "by_split",
+          "duration",
+          "sample_rates",
+          "quality"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "clips": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "active_rms_dbfs": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "audio_id": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "channels": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "clipping_ratio": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "cluster_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "codec": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dc_offset": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "detail": {
+            "type": "string"
+          },
+          "duration_s": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "failed_checks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "findings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "format": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "group_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "loudness_lufs_approx": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "low_detail": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "n_files": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "peak_dbfs": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "quality_verdict": {
+            "enum": [
+              "pass",
+              "fail",
+              null
+            ]
+          },
+          "relpath": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "rms_dbfs": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "sample_rate": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "silence_share": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "snr_db": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "decode_failed",
+              "too_large",
+              "unsupported_format",
+              "unreadable",
+              "changed",
+              "outside_root",
+              "decoder_missing",
+              "not_checked"
+            ]
+          }
+        },
+        "required": [
+          "audio_id",
+          "relpath",
+          "n_files",
+          "status",
+          "detail",
+          "format",
+          "codec",
+          "sample_rate",
+          "channels",
+          "duration_s",
+          "low_detail",
+          "cluster_id",
+          "group_id",
+          "rms_dbfs",
+          "active_rms_dbfs",
+          "peak_dbfs",
+          "loudness_lufs_approx",
+          "clipping_ratio",
+          "dc_offset",
+          "silence_share",
+          "snr_db",
+          "quality_verdict",
+          "failed_checks",
+          "findings"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "counts": {
+      "properties": {
+        "by_status": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "type": "object"
+        },
+        "clips": {
+          "type": "integer"
+        },
+        "clusters": {
+          "type": "integer"
+        },
+        "groups": {
+          "type": "integer"
+        },
+        "usable": {
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "guidance": {
+      "additionalProperties": false,
+      "properties": {
+        "caveats": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "next_steps": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "summary",
+        "caveats",
+        "next_steps"
+      ],
+      "type": "object"
+    },
+    "index_files": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "index_fingerprint": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "index_not_usable": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "index_truncated": {
+      "type": "boolean"
+    },
+    "label_conflicts": {
+      "items": {
+        "properties": {
+          "examples": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "links": {
+            "items": {
+              "enum": [
+                "declared",
+                "exact",
+                "near"
+              ]
+            },
+            "type": "array"
+          },
+          "n_clips": {
+            "type": "integer"
+          },
+          "n_files": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "links",
+          "n_files",
+          "n_clips",
+          "examples",
+          "cluster_id",
+          "by_label"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "label_conflicts_total": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "labelled": {
+      "type": "boolean"
+    },
+    "leaks": {
+      "items": {
+        "properties": {
+          "examples": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "links": {
+            "items": {
+              "enum": [
+                "declared",
+                "exact",
+                "near"
+              ]
+            },
+            "type": "array"
+          },
+          "n_clips": {
+            "type": "integer"
+          },
+          "n_files": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "links",
+          "n_files",
+          "n_clips",
+          "examples",
+          "group_id",
+          "by_split"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "leaks_total": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "library_version": {
+      "type": "string"
+    },
+    "limits_reached": {
+      "items": {
+        "enum": [
+          "max_clips",
+          "max_pair_checks",
+          "max_listed"
+        ]
+      },
+      "type": "array"
+    },
+    "near_duplicates_complete": {
+      "type": "boolean"
+    },
+    "pair_checks": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "quality": {
+      "type": "boolean"
+    },
+    "schema": {
+      "const": "aiaudiokit.audio_qa"
+    },
+    "schema_version": {
+      "pattern": "^1\\.\\d+\\.\\d+$",
+      "type": "string"
+    },
+    "settings": {
+      "type": "object"
+    },
+    "split": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "schema",
+    "schema_version",
+    "index_fingerprint",
+    "index_files",
+    "index_not_usable",
+    "index_truncated",
+    "ber_threshold",
+    "near_duplicates_complete",
+    "pair_checks",
+    "leaks_total",
+    "label_conflicts_total",
+    "limits_reached",
+    "labelled",
+    "split",
+    "quality",
+    "clips"
+  ],
+  "type": "object"
+}

@@ -1,0 +1,204 @@
+{
+  "$id": "aiaudiokit.capability/1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "available": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "certification": {
+      "type": "string"
+    },
+    "codes": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "engine": {
+      "type": "string"
+    },
+    "errors": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "example": {
+      "type": "object"
+    },
+    "extra": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "function": {
+      "type": "string"
+    },
+    "gate_reason": {
+      "type": "string"
+    },
+    "gated": {
+      "type": "boolean"
+    },
+    "hidden_parameters": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "id": {
+      "pattern": "^audio(\\.[a-z_]+)+$",
+      "type": "string"
+    },
+    "inputs": {
+      "required": [
+        "type",
+        "properties",
+        "required"
+      ],
+      "type": "object"
+    },
+    "limits": {
+      "additionalProperties": {
+        "type": "object"
+      },
+      "type": "object"
+    },
+    "outputs": {
+      "properties": {
+        "pointer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "schema": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "schema_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "schema",
+        "schema_version",
+        "pointer"
+      ],
+      "type": "object"
+    },
+    "param_extras": {
+      "type": "object"
+    },
+    "parameters": {
+      "items": {
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "value",
+              "audio",
+              "audio_clip",
+              "folder",
+              "file",
+              "out_file",
+              "out_folder",
+              "step"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "step_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "required",
+          "description",
+          "step_type"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "preconditions": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "privacy": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "schema": {
+      "const": "aiaudiokit.capability/1"
+    },
+    "side_effects": {
+      "items": {
+        "enum": [
+          "reads_file",
+          "reads_folder",
+          "writes_files",
+          "processes_speech"
+        ]
+      },
+      "type": "array"
+    },
+    "summary": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema",
+    "id",
+    "engine",
+    "function",
+    "summary",
+    "inputs",
+    "parameters",
+    "hidden_parameters",
+    "outputs",
+    "limits",
+    "codes",
+    "errors",
+    "side_effects",
+    "gated",
+    "gate_reason",
+    "privacy",
+    "preconditions",
+    "example",
+    "extra",
+    "param_extras",
+    "available",
+    "certification"
+  ],
+  "type": "object"
+}
