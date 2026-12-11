@@ -61,7 +61,7 @@ __all__ = [
 DEFAULT_CHUNK_S = 1200.0
 DEFAULT_OVERLAP_S = 2.0
 DEFAULT_MAX_DURATION_S = 6 * 3600.0
-#: Placeholder until the 40-minute measurements choose it (A-019).
+#: Long-path default. The 40-minute measurement chose this (A-019).
 DEFAULT_SPEED = "balanced"
 #: A tail shorter than this is kept on the previous chunk instead of starting a new one.
 _FOLD_S = 30.0

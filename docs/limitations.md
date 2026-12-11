@@ -24,9 +24,11 @@ Read this before trusting a number.
   already stored; changing the post-process hook does not re-transcribe them. A tail
   shorter than 30 seconds is not its own chunk.
 - **Speed presets.** `accurate` is beam 5. `balanced` and `fast` use beam 1, and `fast`
-  batches. They are faster and can be less exact. The default is the one recorded after
-  measurement (A-019). No dialect word-error rate is shipped with the kit: measure one
-  with `tools/dialect_eval.py` on a reference you write locally.
+  batches. They are faster and can be less exact. The long path defaults to `balanced`
+  (A-019). On the synthetic 40-minute file the silence filter removed almost all of the
+  audio, so that timing is not a beam-search result on real speech, and `accurate` grew
+  by about a gigabyte over the model. No dialect word-error rate is shipped with the kit:
+  measure one with `tools/dialect_eval.py` on a reference you write locally.
 
 ## Quality numbers
 

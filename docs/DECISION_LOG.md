@@ -161,3 +161,32 @@ least 1). `fast` calls `BatchedInferencePipeline`, which this tree has in
 faster-whisper 1.2.1, so the `transcribe` extra now requires `faster-whisper>=1.2.1,<2`.
 Which preset is the default is A-019, after the same synthetic file is timed under all
 three.
+
+## A-019 The long path defaults to balanced
+Measured on one synthetic 40-minute file (speech-like syllables, 16 kHz mono), model
+`small`, int8, CPU, language `ar`, two chunks of 20 minutes with 2 seconds of overlap.
+Baseline RSS after loading `small` on a 1-second warmup was 1010424 KB. Growth is peak
+RSS minus that baseline.
+
+| speed | wall_s | RTF | peak_kb | growth_kb | chunks | slowest_s | segments |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| fast | 36.26 | 0.0151 | 1023804 | 13380 | 2 | 18.16 | 2 |
+| balanced | 29.93 | 0.0125 | 1031812 | 21388 | 2 | 14.97 | 1 |
+| accurate | 7833.05 | 3.2638 | 2127832 | 1117408 | 2 | 3951.37 | 4 |
+
+`balanced` is the long-path default. It had the shortest wall time, and its growth
+(21388 KB, about 21 MB) stays inside the "model plus about 300 MB" budget. `fast` also
+stayed inside that budget (13380 KB) but was slower on this file. `accurate` took about
+2 hours 10 minutes and grew 1117408 KB (about 1.1 GB), so it misses the memory target.
+
+The silence filter dropped almost all of this synthetic file (`balanced` kept one
+segment, `fast` kept two, `accurate` kept four), so the `balanced` and `fast` times are
+not a beam-search measurement on real speech. Per-chunk times stored with that run are
+17.805 s and 18.161 s (`fast`), 14.650 s and 14.974 s (`balanced`), 3951.372 s and
+3881.312 s (`accurate`). The process wall times above are those pairs plus about 0.3 s.
+
+A separate Arabic TTS clip (espeak voice `ar`, same `small` model) scored word error 1.0
+on every preset. `accurate` returned no text (character error 1.0). `balanced` and
+`fast` returned the same text, character error 0.5714 and normalised character error
+0.5524. No Sudanese reference was measured. The short path is unchanged: leaving `speed`
+unset keeps beam 5 and no silence filter.

@@ -7,7 +7,7 @@
   overlap, and can resume from an output directory or stop between chunks.
 - **Speed.** `accurate` (beam 5), `balanced` (beam 1 and a silence filter), `fast`
   (batched beam 1). CPU threads follow the core count. The `transcribe` extra now
-  requires faster-whisper 1.2.1 or newer. The default speed is set from measurement
+  requires faster-whisper 1.2.1 or newer. The long path defaults to `balanced`
   (A-019).
 - **Post-process hook.** `transcribe` and `transcribe_long` take an optional
   `postprocess`. The model text stays on `raw_text`. Transcript schema `1.1.0`.
