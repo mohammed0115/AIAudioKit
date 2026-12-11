@@ -27,26 +27,30 @@ adds this report (decision A-019). Not pushed.
 ## 40-minute measurement
 
 One synthetic file, speech-like syllables, 16 kHz mono, 2400 seconds, 76800044 bytes.
-Model `small`, int8, CPU, language `ar`. Two chunks (0–1200 s and 1198–2400 s). The run
-held `~/.cache/heavy-test.lock`. Baseline RSS is `ru_maxrss` after loading `small` on a
-1-second warmup (1010424 KB, about 987 MB). Growth is peak RSS minus that baseline.
-The file is not in the repo.
+Model `small`, int8, CPU, 4 cores, language `ar`. Two chunks (0–1200 s and 1198–2400 s).
+The machine has 7.2 GiB of RAM. The file is not in the repo.
 
-| speed | wall_s | RTF | peak_kb | growth_kb | chunks | slowest_s | segments |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| fast | 36.26 | 0.0151 | 1023804 | 13380 | 2 | 18.16 | 2 |
-| balanced | 29.93 | 0.0125 | 1031812 | 21388 | 2 | 14.97 | 1 |
-| accurate | 7833.05 | 3.2638 | 2127832 | 1117408 | 2 | 3951.37 | 4 |
+`fast` and `balanced` were each a fresh process that resumed nothing. Baseline is
+`ru_maxrss` after loading `small` on a 1-second warmup. Peak is `ru_maxrss` after both
+chunks. Growth is peak minus that baseline. A resume of folders that were already
+finished reported sub-second wall times; that pass is not in the table.
 
-`balanced` and `fast` stay inside the "model plus about 300 MB" target (about 21 MB and
-13 MB over the model). `accurate` does not: about 1.1 GB over the model, and about 2
-hours 10 minutes of wall time.
+`accurate` was not run again. Its two chunk times are the ones stored with the first
+pass (3951.372 s and 3881.312 s). The wall time below is their sum. Peak RSS for that
+pass was not recorded in a fresh process, so it is left out rather than estimated.
 
-The silence filter removed almost all of this synthetic audio, so the `balanced` and
-`fast` times are not a measure of beam search on real speech. `accurate` decoded both
-spans (four segments). Per-chunk times stored with the run are 17.805 s and 18.161 s
-(`fast`), 14.650 s and 14.974 s (`balanced`), 3951.372 s and 3881.312 s (`accurate`).
-The process wall times above are those pairs plus about 0.3 s.
+| speed | wall_s | RTF | baseline_kb | peak_kb | growth_kb | chunks | slowest_s | segments |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| fast | 37.21 | 0.0155 | 633288 | 1024624 | 391336 | 2 | 18.95 | 2 |
+| balanced | 36.21 | 0.0151 | 633492 | 1033848 | 400356 | 2 | 18.09 | 1 |
+| accurate | 7832.68 | 3.2636 |  |  |  | 2 | 3951.37 | 4 |
+
+The loaded model sits at about 618 MB. `fast` and `balanced` then peak at about 1.0 GB,
+roughly 380–390 MB over the model. That is a bit over the "about 300 MB" aim, and it
+fits this machine. The silence filter removed almost all of this synthetic audio
+(`balanced` kept one segment, `fast` kept two), so those times are not a beam-search
+measurement on real speech. `accurate` kept four segments and took about 2 hours 11
+minutes.
 
 ## TTS word error
 
@@ -68,10 +72,10 @@ reference was put in the repo. Score a hand transcript locally with
 
 ## Default
 
-The long path defaults to `balanced`: shortest wall time on this file, the same
-character error as `fast`, and memory growth inside the budget. `fast` was not chosen
-from a guess about real speech; on this file it was slower. `accurate` missed both the
-time and the memory target. The short path default is unchanged.
+The long path defaults to `balanced`. On this file it was a second faster than `fast`
+and about 216 times faster than `accurate`, with the same character error as `fast`.
+The memory growth of `balanced` and `fast` is the same size, so memory does not
+separate them. `accurate` misses the time target. The short path default is unchanged.
 
 ## Gates
 

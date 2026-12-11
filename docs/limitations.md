@@ -26,8 +26,9 @@ Read this before trusting a number.
 - **Speed presets.** `accurate` is beam 5. `balanced` and `fast` use beam 1, and `fast`
   batches. They are faster and can be less exact. The long path defaults to `balanced`
   (A-019). On the synthetic 40-minute file the silence filter removed almost all of the
-  audio, so that timing is not a beam-search result on real speech, and `accurate` grew
-  by about a gigabyte over the model. No dialect word-error rate is shipped with the kit:
+  audio, so that timing is not a beam-search result on real speech. `accurate` took about
+  2 hours 11 minutes on that file. `balanced` and `fast` peaked near 1 GB, about 390 MB
+  over the loaded `small` model. No dialect word-error rate is shipped with the kit:
   measure one with `tools/dialect_eval.py` on a reference you write locally.
 
 ## Quality numbers

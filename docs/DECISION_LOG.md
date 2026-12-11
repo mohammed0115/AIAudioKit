@@ -165,25 +165,28 @@ three.
 ## A-019 The long path defaults to balanced
 Measured on one synthetic 40-minute file (speech-like syllables, 16 kHz mono), model
 `small`, int8, CPU, language `ar`, two chunks of 20 minutes with 2 seconds of overlap.
-Baseline RSS after loading `small` on a 1-second warmup was 1010424 KB. Growth is peak
-RSS minus that baseline.
+`fast` and `balanced` each ran in a fresh process that resumed nothing. Baseline RSS is
+`ru_maxrss` after loading `small` on a 1-second warmup (about 618 MB). Growth is the
+peak after both chunks minus that baseline. `accurate` was not repeated: its wall time
+is the sum of the two chunk times stored with the first pass, and its peak RSS was not
+recorded.
 
-| speed | wall_s | RTF | peak_kb | growth_kb | chunks | slowest_s | segments |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| fast | 36.26 | 0.0151 | 1023804 | 13380 | 2 | 18.16 | 2 |
-| balanced | 29.93 | 0.0125 | 1031812 | 21388 | 2 | 14.97 | 1 |
-| accurate | 7833.05 | 3.2638 | 2127832 | 1117408 | 2 | 3951.37 | 4 |
+| speed | wall_s | RTF | baseline_kb | peak_kb | growth_kb | chunks | slowest_s | segments |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| fast | 37.21 | 0.0155 | 633288 | 1024624 | 391336 | 2 | 18.95 | 2 |
+| balanced | 36.21 | 0.0151 | 633492 | 1033848 | 400356 | 2 | 18.09 | 1 |
+| accurate | 7832.68 | 3.2636 |  |  |  | 2 | 3951.37 | 4 |
 
-`balanced` is the long-path default. It had the shortest wall time, and its growth
-(21388 KB, about 21 MB) stays inside the "model plus about 300 MB" budget. `fast` also
-stayed inside that budget (13380 KB) but was slower on this file. `accurate` took about
-2 hours 10 minutes and grew 1117408 KB (about 1.1 GB), so it misses the memory target.
+`balanced` is the long-path default. It was the shortest of the two fresh runs, and
+`fast` matched its character error on a separate Arabic TTS clip. Both peak near 1.0 GB,
+about 380–390 MB over the loaded model: a bit over the "about 300 MB" aim, and small on
+a 7 GB machine. Memory does not separate them. `accurate` took about 2 hours 11 minutes
+(RTF 3.26), which is the reason it is not the default.
 
 The silence filter dropped almost all of this synthetic file (`balanced` kept one
 segment, `fast` kept two, `accurate` kept four), so the `balanced` and `fast` times are
-not a beam-search measurement on real speech. Per-chunk times stored with that run are
-17.805 s and 18.161 s (`fast`), 14.650 s and 14.974 s (`balanced`), 3951.372 s and
-3881.312 s (`accurate`). The process wall times above are those pairs plus about 0.3 s.
+not a beam-search measurement on real speech. A resume of folders that were already
+finished reported sub-second wall times and was not used.
 
 A separate Arabic TTS clip (espeak voice `ar`, same `small` model) scored word error 1.0
 on every preset. `accurate` returned no text (character error 1.0). `balanced` and
