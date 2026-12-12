@@ -9,8 +9,8 @@ target.
 Status: `0.1.0a1`, alpha. Licence: Apache-2.0. Not on PyPI: install from git.
 
 ```bash
-pip install "aiaudiokit @ git+https://github.com/mohammed0115/AIAudioKit@kits/a1-v0"
-pip install "aiaudiokit[transcribe] @ git+https://github.com/mohammed0115/AIAudioKit@kits/a1-v0"  # optional
+pip install "aiaudiokit @ git+https://github.com/mohammed0115/AIAudioKit@main"
+pip install "aiaudiokit[transcribe] @ git+https://github.com/mohammed0115/AIAudioKit@main"  # optional
 ```
 
 The core needs only **numpy**. WAV is read in pure Python. Ogg/Opus, MP3, M4A/AAC, FLAC,
@@ -99,7 +99,16 @@ print(t.text, t.caveat_codes())  # always includes transcribe.unverified
 
 Nothing is downloaded unless you pass `allow_download=True`. The text is unverified
 machine output; on dialect speech it is rough (see [limitations](docs/limitations.md)).
-A recording longer than 30 minutes goes through `transcribe_long` (one span at a time).
+A recording longer than 30 minutes goes through `transcribe_long` (one span at a time):
+
+```python
+from aiaudiokit.longform import transcribe_long
+from aiaudiokit.dialect import evaluate_transcript
+
+long = transcribe_long("talk.mp3", model="small", speed="balanced", output_dir="out/")
+print(long.transcript.text[:200])
+score = evaluate_transcript(reference_text, long.transcript.text)  # wer, cer, *_normalized
+```
 To score a transcript against a reference you type yourself, see
 [a ten-minute reference](docs/dialect.md).
 

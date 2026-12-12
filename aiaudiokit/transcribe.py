@@ -424,7 +424,7 @@ def _batch_size(available_bytes: int | None = None) -> int:
 
 
 def _transcribe_samples(
-    samples: np.ndarray,
+    samples: np.ndarray[Any, Any],
     *,
     duration_s: float,
     model: str,

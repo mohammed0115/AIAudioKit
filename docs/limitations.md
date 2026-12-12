@@ -18,7 +18,9 @@ Read this before trusting a number.
 - **Unverified output.** Every transcript carries `transcribe.unverified`: treat it as a
   draft that a person checks by listening.
 - **Resources.** Running large models on CPU is slow and needs several GB of RAM. The kit
-  keeps one model in memory.
+  keeps one model in memory. On 5 minutes of real Sudanese speech, model `small` with the
+  `balanced` preset peaked at about 1.46 GB resident memory (RTF 0.94 on a 4-thread
+  laptop CPU). Model load time is currently counted inside the first chunk's time.
 - **Long files.** `transcribe_long` decodes one chunk at a time. The overlap merge can
   drop a real word when it looks like the end of the previous chunk. A rerun skips chunks
   already stored; changing the post-process hook does not re-transcribe them. A tail
